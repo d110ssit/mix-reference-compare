@@ -1,0 +1,47 @@
+services:
+  app: &app
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "8001:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  queue:
+    <<: *app
+    # ジョブの上限(600秒)より長くし、失敗を記録する前に止められるのを防ぐ
+    command: php artisan queue:listen --timeout=660
+    ports: []
+  scheduler:
+    <<: *app
+    command: php artisan schedule:work
+    ports: []
+  vite:
+    image: node:24
+    user: node
+    working_dir: /var/www/html
+    command: sh -c "npm install && npm run dev"
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "5173:5173"
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: laravel
+      MYSQL_USER: laravel
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: secret
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-psecret"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  db-data:

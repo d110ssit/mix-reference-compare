@@ -1,0 +1,46 @@
+name: テスト
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 準備
+        run: |
+          cp .env.example .env
+          # コンテナの中の利用者は番号が違うため、そのままではファイルを書けない
+          chmod -R a+rwX .
+          docker compose build app
+          docker compose run --rm --no-deps app composer install --no-progress
+          docker compose run --rm --no-deps app php artisan key:generate
+          docker compose run --rm --no-deps vite npm ci
+
+      # ないURLの画面が、組み立てたCSSを使うため、テストより先に行う
+      - name: 画面の組み立て
+        run: docker compose run --rm --no-deps vite npm run build
+
+      - name: サーバーのテスト
+        run: docker compose run --rm --no-deps app php artisan test
+
+      - name: 音の解析のテスト
+        run: docker compose run --rm --no-deps app python -m unittest discover analysis
+
+      - name: 画面のテスト
+        run: docker compose run --rm --no-deps vite npm test
+
+      - name: 画面の型
+        run: docker compose run --rm --no-deps vite npx vue-tsc --noEmit
+
+      - name: PHPの整形
+        run: docker compose run --rm --no-deps app vendor/bin/pint --test

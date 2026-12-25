@@ -1,0 +1,85 @@
+@import 'tailwindcss';
+
+@source '../../storage/framework/views/*.php';
+
+/* グラフの中ではvar()で使うため、クラスで使われていない色も残す */
+@theme static {
+    --font-sans: 'Zen Kaku Gothic New', 'BIZ UDPGothic', 'BIZ UDPゴシック', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+    /* 上の書体は数字の幅がばらばらなので、幅のそろった書体を先に使う */
+    --font-num: 'IBM Plex Sans', var(--font-sans);
+
+    --color-backdrop: #d3d6d7;
+    --color-ink: #121415;
+    --color-sub: #4b5053;
+    --color-line: #9ba0a3;
+    --color-grid: #bfc3c5;
+
+    --color-mix: #121415;
+    --color-reference: #c8320f;
+    /* 線と同じ朱では、小さい文字が読みにくいため */
+    --color-vermilion-text: #a8260a;
+}
+
+@layer base {
+    :root {
+        color-scheme: light;
+    }
+
+    body {
+        background: var(--color-backdrop);
+        color: var(--color-ink);
+    }
+
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-ink);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    .num {
+        font-family: var(--font-num);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .button {
+        min-height: 46px;
+        border: 1px solid var(--color-line);
+        padding: 0 8px;
+        font-size: 14px;
+        white-space: nowrap;
+
+        &:hover:not(:disabled) {
+            background: var(--color-grid);
+        }
+
+        &:disabled {
+            opacity: 0.5;
+        }
+
+        @variant md {
+            min-height: 32px;
+        }
+    }
+
+    /* 隣り合うボタンの線を、1本に重ねる */
+    .button + .button {
+        margin-left: -1px;
+    }
+
+    .alert {
+        border-left: 4px solid var(--color-reference);
+        padding-left: 10px;
+        color: var(--color-vermilion-text);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}

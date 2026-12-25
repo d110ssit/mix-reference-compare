@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(docker compose exec app php artisan test *)",
+      "Bash(docker compose exec app vendor/bin/pint *)",
+      "Bash(docker compose exec vite npx vue-tsc --noEmit)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Bash(docker compose down *)",
+      "Bash(git reset --hard *)",
+      "Bash(git commit *)",
+      "Bash(git push *)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format-php.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
